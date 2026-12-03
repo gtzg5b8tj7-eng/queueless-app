@@ -7,7 +7,7 @@ type Location = {
   wait_minutes: number | null; reports: number; last_report_at: string | null;
 };
 
-const categories = ["All", "Cafe", "Grocery", "Gym"];
+const categories = ["All", "Cafe", "Cafeteria", "Commons"];
 
 function waitLabel(value: number | null) {
   if (value === null) return "No recent reports";

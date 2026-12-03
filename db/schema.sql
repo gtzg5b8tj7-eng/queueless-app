@@ -20,10 +20,12 @@ CREATE INDEX IF NOT EXISTS wait_reports_location_created_idx
 INSERT INTO locations (name, category, address)
 SELECT v.name, v.category, v.address
 FROM (VALUES
-  ('Campus Cafe', 'Cafe', 'School campus'),
-  ('Market Square Grocery', 'Grocery', 'Downtown'),
-  ('Community Fitness Center', 'Gym', 'Community center'),
-  ('Corner Coffee', 'Cafe', 'Main Street')
+  ('PWC Cafe', 'Cafe', 'Stevenson High School'),
+  ('West Jazzmans', 'Cafe', 'Stevenson High School - West'),
+  ('East Jazzmans', 'Cafe', 'Stevenson High School - East'),
+  ('Wood Commons', 'Commons', 'Stevenson High School'),
+  ('West Cafeteria', 'Cafeteria', 'Stevenson High School - West'),
+  ('East Cafeteria', 'Cafeteria', 'Stevenson High School - East')
 ) AS v(name, category, address)
 WHERE NOT EXISTS (
   SELECT 1 FROM locations l WHERE l.name = v.name
