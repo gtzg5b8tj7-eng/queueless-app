@@ -15,7 +15,7 @@ export async function GET() {
       FROM locations l
       LEFT JOIN wait_reports r
         ON r.location_id = l.id
-       AND r.created_at > NOW() - INTERVAL '45 minutes'
+       AND r.created_at > NOW() - INTERVAL '30 minutes'
       GROUP BY l.id
       ORDER BY l.name
     `;
