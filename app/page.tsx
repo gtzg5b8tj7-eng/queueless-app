@@ -25,6 +25,9 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [adminSecret, setAdminSecret] = useState("");
+  const [adminMessage, setAdminMessage] = useState("");
+  const [showAdmin, setShowAdmin] = useState(false);
 
   async function loadLocations() {
     setRefreshing(true);
@@ -51,6 +54,24 @@ export default function Home() {
       return sort === "shortest" ? av - bv : bv - av;
     });
   }, [locations, category, sort]);
+
+  async function resetWaits() {
+    setAdminMessage("");
+    try {
+      const response = await fetch("/api/admin/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: adminSecret })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Reset failed.");
+      setAdminMessage(data.message || "Reset successful.");
+      setAdminSecret("");
+      await loadLocations();
+    } catch (error) {
+      setAdminMessage(error instanceof Error ? error.message : "Could not reset.");
+    }
+  }
 
   async function submitReport(event: React.FormEvent) {
     event.preventDefault();
@@ -124,8 +145,30 @@ export default function Home() {
 
       <section className="how">
         <div><div className="eyebrow">BETTER TOGETHER</div><h2>One quick update.<br/>A better trip for everyone.</h2></div>
-        <p>QueueLess gets smarter as people share what they see. Reports are time-limited, so old information doesn't pretend to be current.</p>
+        <p>QueueLess gets smarter as people share what they see. Reports are time-limited, so old information doesn't pretend to be current. Estimates automatically ignore reports older than 30 minutes.</p>
       </section>
+
+      <section style={{ padding: "20px 0", borderTop: "1px solid var(--line)", textAlign: "center" }}>
+        <button className="filter" onClick={() => setShowAdmin(!showAdmin)} style={{ marginBottom: "12px" }}>
+          {showAdmin ? "Hide admin" : "Admin controls"}
+        </button>
+        {showAdmin && (
+          <div style={{ maxWidth: "320px", margin: "0 auto", textAlign: "left" }}>
+            <label htmlFor="admin-secret" style={{ display: "block", marginBottom: "8px", fontSize: "12px", color: "var(--muted)" }}>Admin secret</label>
+            <input
+              id="admin-secret"
+              type="password"
+              value={adminSecret}
+              onChange={e => setAdminSecret(e.target.value)}
+              placeholder="Enter secret"
+              style={{ width: "100%", marginBottom: "10px", padding: "10px", borderRadius: "8px", border: "1px solid var(--line)", background: "#0d1727", color: "white" }}
+            />
+            <button className="primary" onClick={resetWaits} style={{ width: "100%" }}>Reset all wait times to zero</button>
+            {adminMessage && <div className="notice" style={{ marginTop: "12px" }}>{adminMessage}</div>}
+          </div>
+        )}
+      </section>
+
       <footer><a className="brand" href="#"><span className="brand-mark">Q</span> QueueLess</a><span>Plan less waiting. Live a little more.</span></footer>
 
       {selected !== null && <div className="modal-backdrop" onClick={() => setSelected(null)}>
